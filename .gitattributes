@@ -1,0 +1,4 @@
+# Satır sonları her işletim sisteminde LF kalsın (Windows dahil)
+* text=auto eol=lf
+*.png binary
+*.jpg binary

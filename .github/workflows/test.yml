@@ -1,0 +1,36 @@
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # İsteğe bağlı: depo ayarlarında (Settings → Secrets and variables → Actions) TMDB_API_KEY eklenirse
+      # gerçek TMDB'ye karşı sözleşme testi de çalışır; eklenmezse o adım atlanır.
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Birim testleri
+        run: npm test
+      - name: TMDB sözleşme testi (gerçek API)
+        if: env.TMDB_API_KEY != ''
+        run: npm run test:contract
+      - name: Playwright tarayıcısını kur
+        run: npx playwright install --with-deps chromium
+      - name: Uçtan uca testler
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-sonuclari
+          path: test-results/
+          retention-days: 7

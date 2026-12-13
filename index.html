@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- İçerik Güvenlik Politikası: yalnızca bu sitenin kendi JS dosyaları çalışabilir; satır içi kod ve
+         HTML'e gömülü olay işleyicileri (onerror=… gibi) engellenir. Bir kaçış hatası olsa bile enjekte edilen kod çalışmaz.
+         Afiş adresleri elle de girilebildiği için resimlere tüm https kaynaklarından izin verilir. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: http: data: blob:; connect-src 'self' https://api.themoviedb.org https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="description" content="CineRate, film ve dizi koleksiyonunuzu yönetebileceğiniz modern bir web uygulamasıdır.">
+    <meta name="author" content="Utku Çal">
+    <title>CineRate - Film ve Dizi Koleksiyonunuz</title>
+
+    <!-- PWA: telefona/masaüstüne uygulama olarak kurulabilmesi için -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CineRate">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        
+        <header class="header">
+            <div class="container header-container">
+                
+                <a href="#" class="logo" data-action="nav" data-page="collection" aria-label="CineRate ana sayfa">
+                    <svg class="logo-icon" width="44" height="44" viewBox="0 0 64 64" fill="none">
+                        <rect x="8" y="20" width="48" height="18" rx="4" fill="#9EA7DB" stroke="currentColor" stroke-width="2"/>
+                        <ellipse cx="20" cy="44" rx="6" ry="8" fill="#FFD0A1"/>
+                        <ellipse cx="20" cy="36" rx="4" ry="4.5" fill="#FFD0A1"/>
+                        <path d="M16 52 Q20 56 24 52" stroke="currentColor" stroke-width="2" fill="none"/>
+                        <ellipse cx="20" cy="32" rx="5" ry="6" fill="#58515E"/>
+                        <ellipse cx="44" cy="44" rx="6" ry="8" fill="#FCB883"/>
+                        <ellipse cx="44" cy="36" rx="4" ry="4.5" fill="#FCB883"/>
+                        <path d="M40 52 Q44 56 48 52" stroke="currentColor" stroke-width="2" fill="none"/>
+                        <ellipse cx="44" cy="32" rx="5" ry="6" fill="#58515E"/>
+                        <path d="M32 28 c-2-3-8-2-8 2 c0 3 4 5 8 9 c4-4 8-6 8-9 c0-4-6-5-8-2z" fill="#ef4444" stroke="#ef4444" stroke-width="1"/>
+                    </svg>
+                    <span class="logo-text">CineRate</span>
+                </a>
+
+                <nav class="nav">
+                    <button class="nav-item active" data-action="nav" data-page="collection">Koleksiyonum</button>
+                    <button class="nav-item" data-action="nav" data-page="add">Ekle</button>
+                    <button class="nav-item" data-action="nav" data-page="lists">Listeler</button>
+                    <button class="nav-item" data-action="nav" data-page="discover">Keşfet</button>
+                    <button class="nav-item" data-action="nav" data-page="stats">İstatistikler</button>
+                    <button class="nav-item" data-action="nav" data-page="about">Hakkında</button>
+                </nav>
+
+                <div class="profile-bar">
+                    <button class="btn btn-ghost" data-action="open-modal" data-modal="profileModal">
+                        <span id="activeProfileAvatar"></span>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 20c0-4 4-7 8-7s8 3 8 7"/>
+                        </svg>
+                        <span id="currentProfile">Ana Profil</span>
+                    </button>
+                    
+                    <button class="btn btn-icon" data-action="open-modal" data-modal="settingsModal" title="Ayarlar">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="container">
+                
+                <div id="collectionPage" class="page">
+                    <div class="page-title">
+                        <h1>Koleksiyonum</h1>
+                        <p id="collectionStats">Henüz hiç içerik eklemediniz</p>
+                    </div>
+                    
+                    <div class="search-container">
+                        <div class="search-wrapper">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="search" class="search-input" id="searchInput" aria-label="Koleksiyonda ara" autocomplete="off" placeholder="Film veya dizi ara...">
+                            <button id="clearSearchBtn" class="clear-search-btn hidden" data-action="clear-search" aria-label="Aramayı temizle">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                            <div id="searchDropdown" class="search-dropdown hidden"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-tabs" role="group" aria-label="İzleme durumu">
+                        <button class="status-tab active" aria-pressed="true" data-status="all" data-action="filter-status">Hepsi</button>
+                        <button class="status-tab" aria-pressed="false" data-status="watched" data-action="filter-status">İzlediklerim <span id="watchedCount" class="status-count">0</span></button>
+                        <button class="status-tab" aria-pressed="false" data-status="watching" data-action="filter-status">İzliyorum <span id="watchingCount" class="status-count">0</span></button>
+                        <button class="status-tab" aria-pressed="false" data-status="planned" data-action="filter-status">İzleyeceklerim <span id="plannedCount" class="status-count">0</span></button>
+                    </div>
+
+                    <div class="filters">
+                        <button class="btn btn-filter active" aria-pressed="true" data-filter="all" data-action="filter-type">
+                            Tümü <span id="totalCount" class="badge badge-gray">0</span>
+                        </button>
+                        <button class="btn btn-filter" aria-pressed="false" data-filter="Film" data-action="filter-type">
+                            Filmler <span id="movieCount" class="badge badge-blue">0</span>
+                        </button>
+                        <button class="btn btn-filter" aria-pressed="false" data-filter="Dizi" data-action="filter-type">
+                            Diziler <span id="seriesCount" class="badge badge-purple">0</span>
+                        </button>
+                        <button class="btn btn-filter" aria-pressed="false" data-filter="favorite" data-action="filter-type">
+                            <svg class="icon" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2">
+                              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                            Favorilerim <span id="favoriteCount" class="badge badge-red">0</span>
+                        </button>
+                    </div>
+                    
+                    <div class="sort-container">
+                        <label for="sortSelect" class="sort-label">Sırala:</label>
+                        <select id="sortSelect" class="form-select sort-select" data-change="sort">
+                            <option value="title-asc">Alfabetik (A-Z)</option>
+                            <option value="rating-desc">Senin Puanına Göre (Yüksekten Düşüğe)</option>
+                            <option value="tmdbRating-desc">TMDB Puanına Göre (Yüksekten Düşüğe)</option>
+                            <option value="releaseDate-desc">Yayın Tarihine Göre (Yeniden Eskiye)</option>
+                            <option value="added-desc">Eklenme Sırasına Göre (Son Eklenen)</option>
+                        </select>
+                    </div>
+
+                    <div id="movieGrid" class="movie-grid"></div>
+                    
+                    <div id="pagination" class="pagination-container"></div>
+                    
+                    <div id="emptyState" class="empty-state">
+                        <div class="empty-icon">🍿</div>
+                        <h2 class="empty-title">Koleksiyonunuz Boş</h2>
+                        <p class="empty-text">İzlediğiniz ilk film veya diziyi ekleyerek arşivinizi oluşturmaya başlayın.</p>
+                        <button class="btn btn-primary btn-lg" data-action="nav" data-page="add">İlk İçeriği Ekle</button>
+                    </div>
+                </div>
+
+                <div id="addPage" class="page hidden">
+                    <div class="page-title">
+                        <h1 id="addPageTitle">Film/Dizi Ekle</h1>
+                        <p>Koleksiyonunuza yeni bir yapım kazandırın</p>
+                    </div>
+                    
+                    <div class="card form-card">
+                        <form id="movieForm">
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label" for="type">İçerik Tipi</label>
+                                    <select class="form-select" id="type" required data-change="form-visibility">
+                                        <option value="" disabled selected hidden>Film mi, Dizi mi?</option>
+                                        <option value="Film">Film</option>
+                                        <option value="Dizi">Dizi</option>
+                                    </select>
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label" for="status">İzleme Durumu</label>
+                                    <select class="form-select" id="status" data-change="form-visibility">
+                                        <option value="watched">İzledim</option>
+                                        <option value="watching">İzliyorum</option>
+                                        <option value="planned">İzleyeceğim</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="title">Akıllı Arama (İsim ve Yıl)</label>
+                                <div class="search-group">
+                                    <input type="text" class="form-input" id="title" required placeholder="Örn: The Matrix">
+                                    <input type="number" class="form-input" id="searchYear" placeholder="Yıl" min="1900" max="2099">
+                                    <button type="button" class="btn btn-primary" id="tmdbSearchBtn" data-action="tmdb-search">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                        Bul
+                                    </button>
+                                </div>
+                                <small class="form-help">Film/dizi adını yazıp "Bul"a basın, çıkan sonuçlardan doğru yapımı seçin; bilgiler otomatik dolsun.</small>
+                                <div id="tmdbLinkInfo" class="tmdb-link-info hidden"></div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label" for="director">Yönetmen / Yaratıcı</label>
+                                    <input type="text" class="form-input" id="director" placeholder="Yönetmen adı">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label" for="releaseDate">Yayın Tarihi</label>
+                                    <input type="date" class="form-input" id="releaseDate">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <span class="form-label" id="genreLabel">Tür (Birden fazla seçebilirsiniz)</span>
+                                <div id="genreTags" class="genre-tags-container" role="group" aria-labelledby="genreLabel"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="poster">Kapak Görseli (URL)</label>
+                                <input type="url" class="form-input" id="poster" placeholder="https://...">
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group flex-1" id="watchedDateGroup">
+                                    <label class="form-label" for="watchedDate">İzlenme Tarihi</label>
+                                    <input type="date" class="form-input" id="watchedDate">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label" for="tmdbRating">TMDB Puanı</label>
+                                    <input type="number" class="form-input input-disabled" id="tmdbRating" readonly placeholder="Otomatik gelir">
+                                </div>
+                                <div class="form-group flex-1" id="ratingGroup">
+                                    <label class="form-label" for="rating">Senin Puanın (10 üzerinden)</label>
+                                    <input type="number" class="form-input input-highlight" id="rating" min="0" max="10" step="0.1" placeholder="Puan ver">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group flex-1" id="seasonCountGroup" style="display:none;">
+                                    <label class="form-label" for="seasonCount">Sezon Sayısı</label>
+                                    <input type="number" class="form-input" id="seasonCount" min="1" placeholder="Kaç sezon?">
+                                </div>
+                                <div class="form-group flex-1" id="durationGroup" style="display:none;">
+                                    <label class="form-label" for="duration">Süre (Dakika)</label>
+                                    <input type="number" class="form-input" id="duration" min="1" placeholder="Örn: 120">
+                                </div>
+                            </div>
+
+                            <div class="form-row" id="progressGroup" style="display:none;">
+                                <div class="form-group flex-1">
+                                    <label class="form-label" for="progressSeason">Kaldığın Sezon</label>
+                                    <input type="number" class="form-input" id="progressSeason" min="1" placeholder="Örn: 2">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label" for="progressEpisode">Son İzlediğin Bölüm</label>
+                                    <input type="number" class="form-input" id="progressEpisode" min="0" placeholder="Örn: 5 (hiç başlamadıysan 0)">
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions border-top">
+                                <button type="button" class="btn btn-ghost" data-action="cancel-edit">İptal</button>
+                                <button type="submit" class="btn btn-primary" id="saveBtn">Koleksiyona Ekle</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="listsPage" class="page hidden">
+                    <div class="page-title">
+                        <h1>Özel Listeler</h1>
+                        <p>Koleksiyonunuzu kendi tarzınıza göre kategorize edin</p>
+                    </div>
+                    
+                    <div class="text-center mb-4">
+                        <button class="btn btn-primary btn-lg" data-action="create-list">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+                            </svg>
+                            Yeni Liste Oluştur
+                        </button>
+                    </div>
+                    
+                    <div id="listsGrid" class="movie-grid"></div>
+                    
+                    <div id="emptyLists" class="empty-state hidden">
+                        <div class="empty-icon">📝</div>
+                        <h2 class="empty-title">Henüz Liste Yok</h2>
+                        <p class="empty-text">Filmleri ve dizileri gruplamak için özel listeler oluşturabilirsiniz.</p>
+                    </div>
+                </div>
+
+                <div id="discoverPage" class="page hidden">
+                    <div class="page-title">
+                        <h1>Keşfet</h1>
+                        <p>Favorilerine ve yüksek puan verdiğin yapımlara göre öneriler</p>
+                    </div>
+                    <div class="text-center mb-4">
+                        <button class="btn btn-secondary" data-action="refresh-discover">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            Önerileri Yenile
+                        </button>
+                    </div>
+                    <div id="discoverGrid" class="discover-grid"></div>
+                    <div id="discoverEmpty" class="empty-state hidden">
+                        <div class="empty-icon">🔭</div>
+                        <h2 class="empty-title" id="discoverEmptyTitle">Henüz öneri yok</h2>
+                        <p class="empty-text" id="discoverEmptyText">Öneri alabilmek için "Bul" ile TMDB'den eklediğin içerikleri favorile ya da puanla.</p>
+                    </div>
+                </div>
+
+                <div id="statsPage" class="page hidden">
+                    <div class="page-title">
+                        <h1>İstatistikler</h1>
+                        <p>İzleme alışkanlıklarınızın özeti</p>
+                    </div>
+                    
+                    <div class="tabs">
+                        <div class="tab-list" role="tablist" aria-label="İstatistik görünümleri">
+                            <button class="tab-button active" role="tab" aria-selected="true" aria-controls="overview" data-action="stats-tab" data-tab="overview">Genel Bakış</button>
+                            <button class="tab-button" role="tab" aria-selected="false" aria-controls="genres" data-action="stats-tab" data-tab="genres">Türler</button>
+                            <button class="tab-button" role="tab" aria-selected="false" aria-controls="ratings" data-action="stats-tab" data-tab="ratings">Puanlar</button>
+                            <button class="tab-button" role="tab" aria-selected="false" aria-controls="trends" data-action="stats-tab" data-tab="trends">Trendler</button>
+                        </div>
+                        
+                        <div id="overview" class="tab-content active" role="tabpanel">
+                            <div class="stats-grid">
+                                <div class="card stats-card highlight-card">
+                                    <div class="stats-icon">📊</div>
+                                    <h3>Toplam İçerik</h3>
+                                    <div class="stats-value" id="statsTotal">0</div>
+                                    <div class="stats-desc"><span id="statsMovies">0</span> Film &bull; <span id="statsSeries">0</span> Dizi</div>
+                                    <div class="stats-desc" id="statsStatusBreakdown"></div>
+                                </div>
+                                <div class="card stats-card highlight-card">
+                                    <div class="stats-icon">⭐</div>
+                                    <h3>Ortalama Puan</h3>
+                                    <div class="stats-value text-yellow" id="statsAvgRating">0.0</div>
+                                    <div class="stats-desc">10 üzerinden</div>
+                                </div>
+                                <div class="card stats-card highlight-card">
+                                    <div class="stats-icon">⏱️</div>
+                                    <h3>İzleme Süresi</h3>
+                                    <div class="stats-value text-green" id="statsWatchTime">0 sa</div>
+                                    <div class="stats-desc" id="statsWatchTimeDesc">Filmler + dizi bölümleri</div>
+                                </div>
+                                <div class="card stats-card highlight-card">
+                                    <div class="stats-icon">🎭</div>
+                                    <h3>En Sevilen Tür</h3>
+                                    <div class="stats-value text-purple" id="statsTopGenre">-</div>
+                                    <div class="stats-desc" id="statsTopGenreCount"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <h3 class="card-title">En Yüksek Puanlı Yapımlar</h3>
+                                <div id="topRatedList" class="data-list"></div>
+                            </div>
+                        </div>
+                        
+                        <div id="genres" class="tab-content" role="tabpanel">
+                            <div class="card">
+                                <h3 class="card-title">Tür Dağılımı</h3>
+                                <div id="genreDistribution" class="data-list"></div>
+                            </div>
+                        </div>
+                        <div id="ratings" class="tab-content" role="tabpanel">
+                            <div class="card">
+                                <h3 class="card-title">Puan Dağılımı</h3>
+                                <div id="ratingDistribution" class="data-list"></div>
+                            </div>
+                        </div>
+                        <div id="trends" class="tab-content" role="tabpanel">
+                            <div class="card">
+                                <h3 class="card-title">Yıllara Göre İzleme</h3>
+                                <div id="watchingTrends" class="data-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div> 
+
+                <div id="aboutPage" class="page hidden">
+                    <div class="page-title">
+                        <h1>Hakkında</h1>
+                        <p>CineRate</p>
+                    </div>
+                    
+                    <div class="card about-card">
+                        <div class="about-logo">🎬</div>
+                        <h2 class="card-title text-center">Modern Koleksiyon Yöneticisi</h2>
+                        <p class="about-text text-center">
+                            CineRate, izlediğiniz film ve dizileri kaydedebileceğiniz, puanlayabileceğiniz ve detaylı istatistiklerle takip edebileceğiniz modern bir araçtır.
+                        </p>
+                        <hr class="divider">
+                        <h3>Öne Çıkan Özellikler</h3>
+                        <ul class="feature-list">
+                            <li><svg class="icon text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> TMDB API ile otomatik bilgi ve afiş çekme</li>
+                            <li><svg class="icon text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> İzledim / İzliyorum / İzleyeceğim durumları ve dizilerde bölüm takibi</li>
+                            <li><svg class="icon text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Özet, oyuncular, fragman ve Türkiye'de nerede izlenebileceği bilgisi</li>
+                            <li><svg class="icon text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Zevkine göre kişisel öneriler (Keşfet)</li>
+                            <li><svg class="icon text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Uygulama olarak kurulabilir, internet yokken de çalışır</li>
+                            <li><svg class="icon text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Çoklu profil ve avatar desteği</li>
+                            <li><svg class="icon text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Detaylı filtreleme ve istatistik analizleri</li>
+                            <li><svg class="icon text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Verileri JSON olarak yedekleme ve geri yükleme</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="profileModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="profileModalTitle">Profil Yönetimi</h2>
+                            <button class="close-btn" aria-label="Kapat" data-action="close-modal" data-modal="profileModal">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <span class="form-label">Kayıtlı Profiller</span>
+                            <div id="profilesList" class="profile-list-container"></div>
+                        </div>
+                        <div class="form-group border-top">
+                            <label class="form-label" for="newProfileName">Yeni Profil Ekle</label>
+                            <div class="search-group">
+                                <input type="text" class="form-input" id="newProfileName" placeholder="Profil adı">
+                                <button class="btn btn-primary" data-action="create-profile">Oluştur</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="profileAvatarInput">Profil Fotoğrafı Seç</label>
+                            <input type="file" accept="image/*" id="profileAvatarInput" class="form-input" data-change="avatar-preview" data-preview="avatarPreview">
+                            <img id="avatarPreview" class="avatar-preview" src="" alt="Önizleme" style="display:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="createListModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="createListModalTitle">
+                    <div class="modal-content modal-sm">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="createListModalTitle">Yeni Liste Oluştur</h2>
+                            <button class="close-btn" aria-label="Kapat" data-action="close-modal" data-modal="createListModal">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        <form id="createListForm">
+                            <div class="form-group">
+                                <label class="form-label" for="listName">Liste Adı</label>
+                                <input type="text" class="form-input" id="listName" required placeholder="Örn: Hafta Sonu İzlenecekler">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="listDescription">Açıklama (Opsiyonel)</label>
+                                <textarea class="form-textarea" id="listDescription" placeholder="Bu liste ne hakkında?"></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-ghost" data-action="close-modal" data-modal="createListModal">İptal</button>
+                                <button type="submit" class="btn btn-primary">Oluştur</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="addToListModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="addToListModalTitle">
+                    <div class="modal-content modal-sm">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="addToListModalTitle">Listeye Ekle</h2>
+                            <button class="close-btn" aria-label="Kapat" data-action="close-modal" data-modal="addToListModal">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="selectList">Hangi listeye eklensin?</label>
+                            <select class="form-select" id="selectList"></select>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-ghost" data-action="close-modal" data-modal="addToListModal">İptal</button>
+                            <button class="btn btn-primary" data-action="confirm-add-to-list">Kaydet</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="viewListModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="viewListTitle">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="viewListTitle"></h2>
+                            <button class="close-btn" aria-label="Kapat" data-action="close-modal" data-modal="viewListModal">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        <div id="viewListContent" class="view-list-container"></div>
+                    </div>
+                </div>
+
+                <div id="editProfileModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editProfileModalTitle">
+                    <div class="modal-content modal-sm">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="editProfileModalTitle">Profili Düzenle</h2>
+                            <button class="close-btn" aria-label="Kapat" data-action="close-modal" data-modal="editProfileModal">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="editProfileName">Profil Adı</label>
+                            <input type="text" class="form-input" id="editProfileName" placeholder="Yeni ad">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="editProfileAvatarInput">Yeni Fotoğraf</label>
+                            <input type="file" id="editProfileAvatarInput" accept="image/*" class="form-input" data-change="avatar-preview" data-preview="editAvatarPreview">
+                            <img id="editAvatarPreview" class="avatar-preview mt-4" src="" alt="Önizleme" style="display:none;">
+                        </div>
+                        <div class="form-actions border-top">
+                            <button class="btn btn-ghost" data-action="close-modal" data-modal="editProfileModal">İptal</button>
+                            <button class="btn btn-primary" data-action="update-profile">Kaydet</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="confirmModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+                    <div class="modal-content modal-sm confirm-modal">
+                        <div class="modal-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-xl"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                        <h2 class="modal-title text-center" id="confirmModalTitle">Emin misiniz?</h2>
+                        <p id="confirmMessage" class="confirm-text text-center"></p>
+                        <div class="form-actions justify-center">
+                            <button class="btn" data-action="close-modal" data-modal="confirmModal">Vazgeç</button>
+                            <button class="btn btn-danger" data-action="confirm-yes">Evet, Sil</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tmdbPickerModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tmdbPickerModalTitle">
+                    <div class="modal-content" style="max-width: 820px;">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="tmdbPickerModalTitle">Hangisini arıyorsun?</h2>
+                            <button class="close-btn" aria-label="Kapat" data-action="close-modal" data-modal="tmdbPickerModal" aria-label="Kapat">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        <div id="tmdbPickerContent" class="picker-grid"></div>
+                    </div>
+                </div>
+
+                <div id="movieDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="movieDetailModalTitle">
+                    <div class="modal-content" style="max-width: 900px;">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="movieDetailModalTitle">İçerik Detayları</h2>
+                            <button class="close-btn" aria-label="Kapat" data-action="close-modal" data-modal="movieDetailModal">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        <div id="movieDetailContent" class="movie-detail-grid"></div>
+                    </div>
+                </div>
+
+                <div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+                    <div class="modal-content modal-sm">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="settingsModalTitle">Ayarlar</h2>
+                            <button class="close-btn" aria-label="Kapat" data-action="close-modal" data-modal="settingsModal">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <span class="form-label">Tema Tercihi</span>
+                            <div class="action-grid flex gap-2 mt-2">
+                                <button class="btn btn-secondary flex-1" id="btnThemeDark" data-action="set-theme" data-theme="dark">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> Koyu
+                                </button>
+                                <button class="btn btn-secondary flex-1" id="btnThemeLight" data-action="set-theme" data-theme="light">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg> Açık
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group border-top hidden" id="installSection">
+                            <span class="form-label">Uygulama Olarak Yükle</span>
+                            <p class="form-help">CineRate'i telefonuna veya bilgisayarına uygulama olarak kur; ana ekrandan açılır, internet yokken de koleksiyonun görünür.</p>
+                            <button class="btn btn-primary mt-4" data-action="install-app">📲 Uygulamayı Yükle</button>
+                        </div>
+
+                        <div class="form-group border-top">
+                            <label class="form-label" for="tmdbApiKeyInput">TMDB API Anahtarı</label>
+                            <p class="form-help">Otomatik bilgi çekme için gerekli. Ücretsiz anahtarı themoviedb.org → Ayarlar → API bölümünden alabilirsin. Anahtar yalnızca bu tarayıcıda saklanır.</p>
+                            <div class="search-group mt-4">
+                                <input type="password" class="form-input" id="tmdbApiKeyInput" placeholder="API anahtarı (v3)" autocomplete="off">
+                                <button class="btn btn-primary" data-action="save-api-key">Kaydet</button>
+                            </div>
+                            <small class="form-help" id="tmdbApiKeyStatus"></small>
+                        </div>
+
+                        <div class="form-group border-top">
+                            <span class="form-label">Veri Yedekleme & Geri Yükleme</span>
+                            <p class="form-help">Koleksiyonunuzu dışa aktarabilir veya yedekten yükleyebilirsiniz.</p>
+                            <div class="action-grid flex gap-2 mt-4">
+                                <button class="btn btn-secondary flex-1" data-action="export">Dışa Aktar</button>
+                                <label class="btn btn-secondary flex-1 text-center cursor-pointer" style="margin:0; line-height: 2;">
+                                    İçe Aktar <input type="file" accept=".json" data-change="import" style="display: none;">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="notification" class="notification" role="status" aria-live="polite">
+                    <div class="notification-content">
+                        <div class="notification-title" id="notificationTitle"></div>
+                        <div class="notification-desc" id="notificationMessage"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <script type="module" src="js/main.js"></script>
+
+        <footer class="footer">
+            <div class="container footer-container">
+                <span class="copyright">© 2026 CineRate. Tüm hakları saklıdır.</span>
+                <a href="https://github.com/UtkuCal" target="_blank" class="github-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.49 2.87 8.3 6.84 9.64.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.36-3.37-1.36-.45-1.18-1.1-1.5-1.1-1.5-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85.004 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.58.69.48A10.01 10.01 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
+                    </svg>
+                    github.com/UtkuCal
+                </a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

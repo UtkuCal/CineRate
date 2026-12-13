@@ -1,0 +1,27 @@
+{
+  "name": "cinerate",
+  "version": "1.0.0",
+  "description": "TMDB destekli film ve dizi koleksiyon uygulaması",
+  "author": "Oğulcan Utku Çal (https://github.com/UtkuCal)",
+  "license": "MIT",
+  "homepage": "https://utkucal.github.io/CineRate/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UtkuCal/CineRate.git"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tests/serve.js",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e",
+    "sw:version": "node scripts/sw-version.js",
+    "test:contract": "node --test \"tests/contract/*.test.js\"",
+    "screenshots": "node scripts/screenshots.js"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "1.63.0"
+  }
+}
