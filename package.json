@@ -4,7 +4,7 @@
   "description": "TMDB destekli film ve dizi koleksiyon uygulaması",
   "author": "Oğulcan Utku Çal (https://github.com/UtkuCal)",
   "license": "MIT",
-  "homepage": "https://utkucal.github.io/CineRate/",
+  "homepage": "https://github.com/UtkuCal/CineRate#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/UtkuCal/CineRate.git"

@@ -5,8 +5,6 @@
 [![Testler](https://github.com/UtkuCal/CineRate/actions/workflows/test.yml/badge.svg)](https://github.com/UtkuCal/CineRate/actions/workflows/test.yml)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](LICENSE)
 
-**[Canlı demo →](https://utkucal.github.io/CineRate/)** (TMDB araması için kendi ücretsiz API anahtarını Ayarlar'dan girmen yeterli)
-
 <p align="center">
   <img src="docs/screenshots/collection.jpg" alt="Koleksiyon ekranı" width="100%">
 </p>
